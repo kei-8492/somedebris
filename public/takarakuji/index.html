@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宝くじ買ったつもりシミュレーター | Some Debris</title>
+<meta name="description" content="お金を使わずに、ジャンボ・ロト6・ロト7・ミニロト・サッカーくじを買った“つもり”で抽せんできる無料シミュレーター。当せん確率と期待回収率も確認できます。">
+<link rel="canonical" href="https://somedebris.com/takarakuji/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Some Debris">
+<meta property="og:title" content="宝くじ買ったつもりシミュレーター">
+<meta property="og:description" content="お金を使わずに、ジャンボ・ロト6・ロト7・ミニロト・サッカーくじを買った“つもり”で抽せんできる無料シミュレーター。当せん確率と期待回収率も確認できます。">
+<meta property="og:url" content="https://somedebris.com/takarakuji/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+<style>
+  :root { color-scheme:light; --bg:#fff; --card:#fff; --text:#1d1d1f; --sub:#66666c; --line:#dcdcd8; --accent:#1f5fbf; --on-accent:#fff; --plus:#0b7a4b; --minus:#b3261e; }
+  #app { max-width:420px; margin:0 auto; padding:8px; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; align-content:start; }
+  @media (min-width:760px) {
+    #app { max-width:820px; grid-template-columns:repeat(2, minmax(0,1fr)); align-items:start; }
+    #settingsCard { grid-column:1; grid-row:1; }
+    #resultCard { grid-column:2; grid-row:1; }
+    #jackpot { grid-column:1 / -1; grid-row:2; }
+    #lastBox { grid-column:1; grid-row:3; }
+    #freqBox { grid-column:2; grid-row:3; }
+  }
+  [hidden] { display:none !important; }
+  :where(#app) h3 { font-size:13px; margin:10px 0 2px; }
+  :where(#app) section, :where(#app) details.box { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 10px; min-width:0; }
+  fieldset { border:0; padding:0; margin:0; min-width:0; display:grid; gap:6px; }
+  fieldset:disabled { opacity:.55; }
+  .row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
+  .group { display:flex; align-items:center; gap:4px; }
+  input[type=number], select { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:3px 6px; }
+  input[type=number] { width:6.5em; text-align:right; }
+  #interval { width:4.5em; }
+  input:disabled, select:disabled { opacity:.5; }
+  :where(#app) label { display:inline-flex; align-items:center; gap:4px; }
+  .seg { display:flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .seg label { position:relative; cursor:pointer; }
+  .seg label + label { border-left:1px solid var(--line); }
+  .seg input { position:absolute; opacity:0; pointer-events:none; }
+  .seg span { display:block; width:100%; text-align:center; padding:4px 12px; white-space:nowrap; }
+  .seg input:checked + span { background:var(--accent); color:var(--on-accent); font-weight:600; }
+  .seg input:focus-visible + span { outline:2px solid var(--text); outline-offset:-3px; }
+  #lotteries { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); }
+  #lotteries span { padding:4px 2px; }
+  #lotteries label:nth-child(3n+1) { border-left:0; }
+  #lotteries label:nth-child(n+4) { border-top:1px solid var(--line); }
+  :where(#app) summary { cursor:pointer; font-weight:600; }
+  #autoStop summary { font-weight:400; color:var(--sub); font-size:13px; }
+  #autoStop .group { flex-wrap:wrap; padding-top:4px; }
+  .buttons { display:flex; gap:6px; margin-top:6px; }
+  :where(#app) button { font:inherit; font-weight:600; border-radius:6px; border:1px solid var(--line); background:var(--bg); color:var(--text); padding:7px 12px; cursor:pointer; white-space:nowrap; }
+  button.primary { flex:2; background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  #stop { flex:1; }
+  button:disabled { opacity:.4; cursor:default; }
+  #message { min-height:1.4em; margin:4px 0 0; color:var(--sub); font-size:12px; }
+  .stats { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:4px 10px; margin-bottom:4px; }
+  .stat span { display:block; font-size:11px; color:var(--sub); }
+  .stat strong { font-size:17px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .stat small { display:block; font-size:11px; color:var(--sub); white-space:nowrap; }
+  .scroll { overflow-x:auto; }
+  :where(#app) table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:13px; }
+  :where(#app) th, :where(#app) td { padding:2px 4px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  :where(#app) th:first-child, :where(#app) td:first-child { text-align:left; }
+  :where(#app) th { color:var(--sub); font-weight:500; font-size:11px; }
+  :where(#app) tr.hit td { font-weight:700; }
+  .plus { color:var(--plus); } .minus { color:var(--minus); }
+  .note { color:var(--sub); font-size:11px; }
+  #picker summary { font-weight:400; font-size:13px; font-variant-numeric:tabular-nums; }
+  .numbers { display:grid; grid-template-columns:repeat(10, minmax(0,1fr)); gap:3px; padding:6px 0 4px; }
+  .numbers button { padding:5px 0; font-weight:400; font-size:13px; font-variant-numeric:tabular-nums; }
+  .numbers button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:700; }
+  #clearPicks { font-weight:400; font-size:12px; padding:3px 10px; }
+  #jackpot { background:#fff6d6; border:2px solid #d9a400; text-align:center; }
+  #jackpot h2 { margin:0; font-size:22px; color:#b3261e; }
+  #jackpotList { list-style:none; margin:4px 0 0; padding:0; max-height:220px; overflow-y:auto; }
+  #jackpotList li { border-top:1px solid #e8cf7a; padding:5px 0; }
+  #jackpotList strong { display:block; font-size:17px; font-variant-numeric:tabular-nums; }
+  #jackpotList span { display:block; font-size:12px; color:var(--sub); }
+  #boostLabel { color:#b3261e; font-size:13px; font-weight:600; white-space:nowrap; }
+  #boost { border-color:#b3261e; }
+  #boost label + label { border-left-color:#b3261e; }
+  #boost span { padding:4px 10px; }
+  #boost input:checked:not([value="0"]) + span { background:#b3261e; color:#fff; }
+  #resultCard.boosted { border-color:#b3261e; box-shadow:0 0 0 1px #b3261e; }
+  #tierRows td.up { color:#b3261e; font-weight:700; }
+  @media (max-width:400px) { #resultCard table { font-size:12px; } #resultCard th, #resultCard td { padding:2px 2px; } }
+  #last { max-height:340px; overflow-y:auto; }
+  .freqHead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
+  .freqHead h2 { margin:0; font-size:14px; }
+  .freqHead .seg { font-size:12px; }
+  .freqHead .seg span { padding:2px 10px; }
+  #freqGrid { display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:3px; margin-top:6px; }
+  #freqGrid div { border:1px solid var(--line); border-radius:6px; text-align:center; padding:2px 0; font-variant-numeric:tabular-nums; }
+  #freqGrid b { display:block; font-size:13px; }
+  #freqGrid span { display:block; font-size:11px; color:var(--text); overflow:hidden; }
+  #app { width:100%; }
+  @media (max-width:759px) and (max-height:700px) { #app { padding-top:4px; gap:4px; } :where(#app) section, :where(#app) details.box { padding-top:6px; padding-bottom:6px; } }
+</style>
+</head>
+<body>
+<header class="site-header lottery-header">
+  <a class="brand" href="/">Some Debris</a>
+  <h1>宝くじ買ったつもりシミュレーター</h1>
+</header>
+<main class="page">
+<p class="lead">宝くじを買った”つもり”で抽選結果を発表します。通常の宝くじのほか、ロトやサッカーくじにも切り替えられます。</p>
+<div id="app">
+  <section id="settingsCard" aria-label="購入の設定">
+    <fieldset id="settings">
+      <div id="lotteries" class="seg" role="radiogroup" aria-label="くじ"></div>
+      <div class="row">
+        <span class="group"><input id="qty" type="number" min="1" max="100000" step="1" value="10" inputmode="numeric" aria-label="一度に買う数"><span id="unit">枚</span><span id="cost" class="note"></span></span>
+        <span id="engineOptions" class="group"></span>
+      </div>
+      <div class="row">
+        <span class="seg" role="radiogroup" aria-label="購入回数">
+          <label><input type="radio" name="mode" value="once" checked><span>1回</span></label>
+          <label><input type="radio" name="mode" value="endless"><span>エンドレス</span></label>
+        </span>
+        <label>間隔<input id="interval" type="number" min="0.01" step="0.01" value="0.1" inputmode="decimal">秒</label>
+      </div>
+      <details id="picker">
+        <summary id="pickerLabel"></summary>
+        <div id="numberGrid" class="numbers"></div>
+        <div class="row"><span id="pickerNote" class="note"></span><button id="clearPicks" type="button">選択を解除</button></div>
+      </details>
+      <details id="autoStop">
+        <summary id="autoStopLabel"></summary>
+        <div class="group">
+          <label><input id="useBudget" type="checkbox">投資額</label>
+          <label><input id="budget" type="number" min="1" step="1000" value="100000" inputmode="numeric" aria-label="予算">円まで</label>
+        </div>
+        <div class="group">
+          <label><input id="useWinStop" type="checkbox">当せんで停止</label>
+          <label><select id="winStop" aria-label="停止する等級"></select>以上</label>
+        </div>
+      </details>
+      <div class="row">
+        <span id="boostLabel">確率アップ</span>
+        <span id="boost" class="seg" role="radiogroup" aria-label="確率アップの倍率"></span>
+      </div>
+    </fieldset>
+    <div class="buttons">
+      <button id="buy" class="primary" type="button">購入する</button>
+      <button id="stop" type="button" disabled>ストップ</button>
+      <button id="reset" type="button">リセット</button>
+    </div>
+    <p id="message" role="status"></p>
+  </section>
+
+  <section id="resultCard" aria-label="購入と当せんの結果">
+    <div class="stats">
+      <div class="stat"><span>投資額</span><strong id="invested"></strong><small id="tickets"></small></div>
+      <div class="stat"><span>当せん金</span><strong id="won"></strong><small id="hits"></small></div>
+      <div class="stat"><span>収支</span><strong id="balance"></strong></div>
+      <div class="stat"><span id="rateLabel">回収率</span><strong id="rate"></strong></div>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>等級</th><th>当せん金</th><th>口数</th><th>金額</th></tr></thead>
+      <tbody id="tierRows"></tbody>
+    </table></div>
+  </section>
+
+  <section id="jackpot" role="status" hidden>
+    <h2>1等に当選しました！</h2>
+    <ul id="jackpotList"></ul>
+  </section>
+
+  <details id="lastBox" class="box">
+    <summary>直近の抽せん結果と当たったくじ</summary>
+    <div id="last" class="note">まだ購入していません。</div>
+  </details>
+
+  <section id="freqBox" aria-label="番号ごとの出た回数" hidden>
+    <div class="freqHead">
+      <h2>番号ごとの出た回数</h2>
+      <span class="seg" role="radiogroup" aria-label="並び順">
+        <label><input type="radio" name="freqSort" value="number" checked><span>番号順</span></label>
+        <label><input type="radio" name="freqSort" value="count"><span>多い順</span></label>
+      </span>
+    </div>
+    <div id="freqNote" class="note"></div>
+    <div id="freqGrid"></div>
+  </section>
+</div>
+<article class="doc">
+<h2>このシミュレーターについて</h2>
+<p>お金を使わずに、宝くじを買った気分と結果を味わえます。ジャンボ、ジャンボミニ、サッカーくじ、ロト6、ロト7、ミニロトを、好きな枚数（口数）だけ「購入」できます。結果は保存されないので、ページを開き直すと最初に戻ります。</p>
+
+<h2>使い方</h2>
+<ol>
+<li>くじの種類を選び、一度に買う数（1〜100,000）を入れます。ジャンボは連番かバラ、サッカーくじ・ロト6・ロト7はキャリーオーバーの有無も選べます。</li>
+<li>「1回」か「エンドレス」を選びます。エンドレスはストップを押すまで買い続けます。購入の間隔は0.01秒から指定できます。</li>
+<li>購入ボタンを押すと、投資額・当せん金・収支・回収率と、等級ごとの口数が表示されます。</li>
+</ol>
+<p>「自動停止」を開くと、予算の上限に達するときや、指定した等級以上が当たったときに止められます（当せんでの停止はエンドレスのみ）。くじの種類や確率アップの倍率を切り替えると、結果はリセットされます。</p>
+
+<h2>ロトの番号選びと「出た回数」</h2>
+<p>ロト6・ロト7・ミニロトでは自分で番号を選べます。足りない分は1口ごとに自動で選びます。「番号ごとの出た回数」は、このページを開いてから抽せんした本数字の集計です。</p>
+<p>抽せんは毎回独立しています。よく出た番号が次も出やすい、しばらく出ていない番号がそろそろ出る、ということはありません。偏りがどんなふうに現れて、回数を重ねると割合の差がどう縮まっていくかを眺めてみてください。</p>
+
+<h2>確率アップ</h2>
+<p>10倍・100倍・1,000倍の3段階です。選んだ倍率にしても1枚（1口）あたりの確率が10%以下に収まる等級が、その倍率で当たりやすくなります。対象の等級は、表の名前が赤くなります。実際のくじにはない、遊びのための機能です。自分で番号を選んだロトで、抽せん結果を当たりに寄せた回は、出た回数に数えません。</p>
+
+<h2>当せん確率と期待回収率</h2>
+<p>期待回収率は、買った金額に対して平均で戻ってくる当せん金の割合です。下の数字はこのシミュレーターの設定から計算したもので、確率アップはオフの場合です。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>くじ</th><th>1等の確率</th><th>1等の当せん金</th><th>期待回収率</th></tr></thead>
+<tbody>
+<tr><td>ジャンボ<br><small>1枚300円</small></td><td>1/20,000,000</td><td>7億円</td><td>50.0%</td></tr>
+<tr><td>ジャンボミニ<br><small>1枚300円</small></td><td>1/1,000,000</td><td>3,000万円</td><td>50.0%</td></tr>
+<tr><td>サッカーくじ<br><small>1口300円</small></td><td>1/4,782,969</td><td>3億円<br><small>繰越あり 6億円</small></td><td>30.9%<br><small>繰越あり 51.8%</small></td></tr>
+<tr><td>ロト6<br><small>1口200円</small></td><td>1/6,096,454</td><td>2億円<br><small>繰越あり 6億円</small></td><td>45.0%<br><small>繰越あり 77.8%</small></td></tr>
+<tr><td>ロト7<br><small>1口300円</small></td><td>1/10,295,472</td><td>7億円<br><small>繰越あり 12億円</small></td><td>44.8%<br><small>繰越あり 61.0%</small></td></tr>
+<tr><td>ミニロト<br><small>1口200円</small></td><td>1/169,911</td><td>1,000万円</td><td>44.9%</td></tr>
+</tbody>
+</table></div>
+<details>
+<summary>ジャンボの等級ごとの確率</summary>
+<div class="table-wrap"><table>
+<thead><tr><th>等級</th><th>当せん金</th><th>確率（1枚）</th></tr></thead>
+<tbody>
+<tr><td>1等</td><td>7億円</td><td>1/20,000,000</td></tr>
+<tr><td>1等の前後賞</td><td>1.5億円</td><td>1/10,000,000</td></tr>
+<tr><td>1等の組違い賞</td><td>10万円</td><td>約1/100,503</td></tr>
+<tr><td>2等</td><td>1億円</td><td>1/20,000,000</td></tr>
+<tr><td>3等</td><td>1,000万円</td><td>1/10,000,000</td></tr>
+<tr><td>4等</td><td>100万円</td><td>約1/333,333</td></tr>
+<tr><td>5等</td><td>1万円</td><td>約1/333</td></tr>
+<tr><td>6等</td><td>3,000円</td><td>1/100</td></tr>
+<tr><td>7等</td><td>300円</td><td>1/10</td></tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>ジャンボミニの等級ごとの確率</summary>
+<div class="table-wrap"><table>
+<thead><tr><th>等級</th><th>当せん金</th><th>確率（1枚）</th></tr></thead>
+<tbody>
+<tr><td>1等</td><td>3,000万円</td><td>1/1,000,000</td></tr>
+<tr><td>1等の前後賞</td><td>1,000万円</td><td>1/500,000</td></tr>
+<tr><td>2等</td><td>100万円</td><td>1/1,000,000</td></tr>
+<tr><td>3等</td><td>3万円</td><td>約1/3,333</td></tr>
+<tr><td>4等</td><td>1万円</td><td>約1/333</td></tr>
+<tr><td>5等</td><td>3,000円</td><td>1/100</td></tr>
+<tr><td>6等</td><td>300円</td><td>1/10</td></tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>サッカーくじの等級ごとの確率</summary>
+<div class="table-wrap"><table>
+<thead><tr><th>等級</th><th>当せん金</th><th>確率（1口）</th></tr></thead>
+<tbody>
+<tr><td>1等</td><td>3億円<br><small>繰越あり 6億円</small></td><td>1/4,782,969</td></tr>
+<tr><td>2等</td><td>1,793,610円</td><td>約1/170,820</td></tr>
+<tr><td>3等</td><td>39,420円</td><td>約1/13,140</td></tr>
+<tr><td>4等</td><td>7,390円</td><td>約1/1,643</td></tr>
+<tr><td>5等</td><td>1,340円</td><td>約1/299</td></tr>
+<tr><td>6等</td><td>550円</td><td>約1/74.7</td></tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>ロト6の等級ごとの確率</summary>
+<div class="table-wrap"><table>
+<thead><tr><th>等級</th><th>当せん金</th><th>確率（1口）</th></tr></thead>
+<tbody>
+<tr><td>1等</td><td>2億円<br><small>繰越あり 6億円</small></td><td>1/6,096,454</td></tr>
+<tr><td>2等</td><td>1,000万円</td><td>約1/1,016,076</td></tr>
+<tr><td>3等</td><td>30万円</td><td>約1/28,224</td></tr>
+<tr><td>4等</td><td>6,800円</td><td>約1/610</td></tr>
+<tr><td>5等</td><td>1,000円</td><td>約1/39.2</td></tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>ロト7の等級ごとの確率</summary>
+<div class="table-wrap"><table>
+<thead><tr><th>等級</th><th>当せん金</th><th>確率（1口）</th></tr></thead>
+<tbody>
+<tr><td>1等</td><td>7億円<br><small>繰越あり 12億円</small></td><td>1/10,295,472</td></tr>
+<tr><td>2等</td><td>610万円</td><td>約1/735,391</td></tr>
+<tr><td>3等</td><td>50万円</td><td>約1/52,528</td></tr>
+<tr><td>4等</td><td>6,500円</td><td>約1/1,127</td></tr>
+<tr><td>5等</td><td>1,400円</td><td>約1/72.5</td></tr>
+<tr><td>6等</td><td>1,000円</td><td>約1/42.4</td></tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>ミニロトの等級ごとの確率</summary>
+<div class="table-wrap"><table>
+<thead><tr><th>等級</th><th>当せん金</th><th>確率（1口）</th></tr></thead>
+<tbody>
+<tr><td>1等</td><td>1,000万円</td><td>1/169,911</td></tr>
+<tr><td>2等</td><td>15万円</td><td>約1/33,982</td></tr>
+<tr><td>3等</td><td>1万円</td><td>約1/1,359</td></tr>
+<tr><td>4等</td><td>1,000円</td><td>約1/52.3</td></tr>
+</tbody>
+</table></div>
+</details>
+
+<p>ジャンボとジャンボミニは、年末ジャンボと年末ジャンボミニを参考にした設定です。サッカーくじとロトの当せん金は固定の理論値ですが、実際は回ごとに変わります。「繰越あり」は1等がいつも上限額になる設定なので、回収率が高めに出ます。</p>
+</article>
+</main>
+<footer class="site-footer">
+  <nav><a href="/privacy/">プライバシーポリシー</a></nav>
+  <small>© 2026 Some Debris</small>
+</footer>
+<script id="core">
+/* ===== くじの仕組み（エンジン） =====
+   エンジンは次を持つ:
+     options : 購入画面に出す選択肢
+     purchase(lottery, qty, opts) -> { tiers:{ 等級id:{count, amount} }, drawRows:[[等級名, 番号]], winners:[{ticket, tier, amount}] }
+   ロト6などは、同じ形のエンジンを ENGINES に追加する。 */
+const NUM_MIN = 100000, NUM_SPAN = 100000, MAX_WINNERS_SHOWN = 50;
+const rand = n => Math.floor(Math.random() * n);
+const wrapNum = n => NUM_MIN + ((n - NUM_MIN + NUM_SPAN) % NUM_SPAN);
+const pad = (n, d) => String(n).padStart(d, "0");
+
+/* 1回の購入のうち、必ず1等にする口数。通常は0で、テスト版だけが差し替える */
+let forcedFirst = qty => 0;
+
+/* 確率アップ: 選んだ倍率にしても1口あたりの確率が BOOST_LIMIT 以下の等級を、すべてその倍率にする */
+const BOOST_LEVELS = [10, 100, 1000], BOOST_LIMIT = 0.1;
+/* odds は等級ごとの1口あたりの確率。pick() は、追加で当てる口なら等級の番号、それ以外は -1 を返す。
+   overlap は、1口が複数の等級に当たる形式(ジャンボ)のとき true */
+function boostPlan(odds, opts, overlap) {
+  if (!opts.boost) return null;
+  const targets = odds.map((p, tier) => ({ tier, p })).filter(t => t.p * opts.boost <= BOOST_LIMIT);
+  const sum = targets.reduce((s, t) => s + t.p, 0);
+  // 通常の当せんと合わせてちょうど指定の倍率になるように、追加で当てる割合を決める
+  const extra = targets.map(t => (opts.boost - 1) * t.p / (1 - (overlap ? t.p : sum)));
+  const total = extra.reduce((s, v) => s + v, 0);
+  const pick = () => {
+    let u = Math.random();
+    if (u >= total) return -1;
+    for (let i = 0; i < targets.length; i++) if ((u -= extra[i]) < 0) return targets[i].tier;
+    return targets[targets.length - 1].tier;
+  };
+  return { targets, pick };
+}
+const combinations = (n, k) => { let c = 1; for (let i = 1; i <= k; i++) c = c * (n - k + i) / i; return Math.round(c); };
+
+function drawJumbo(lottery) {
+  const full = new Map();   // 6桁の番号 -> 判定条件
+  const suffix = [];        // 下Nケタの当せん
+  const rows = [];
+  const used = [];
+  let first = null;
+  const pickNumber = () => {
+    // 前後賞などと重ならないよう、6桁の当せん番号どうしは3以上離す
+    for (;;) {
+      const n = NUM_MIN + rand(NUM_SPAN);
+      if (used.every(u => { const d = Math.abs(u - n); return Math.min(d, NUM_SPAN - d) >= 3; })) { used.push(n); return n; }
+    }
+  };
+  const addFull = (n, tier, test) => { if (!full.has(n)) full.set(n, []); full.get(n).push({ tier, test }); };
+  const groupTarget = byDigit => {
+    if (byDigit) { const d = rand(10); return { test: g => g % 10 === d, label: `組下1ケタ${d}組` }; }
+    const G = 1 + rand(lottery.groups);
+    return { test: g => g === G, label: `${pad(G, 2)}組` };
+  };
+
+  lottery.prizes.forEach((p, tier) => {
+    const r = p.rule;
+    if (r.type === "first" || r.type === "number") {
+      for (let i = 0; i < (r.count || 1); i++) {
+        const t = groupTarget(r.byGroupDigit), n = pickNumber();
+        addFull(n, tier, t.test);
+        rows.push([p.name, `${t.label} ${n}番`]);
+        if (r.type === "first") first = { n, test: t.test };
+      }
+    } else if (r.type === "adjacent") {
+      addFull(wrapNum(first.n - 1), tier, first.test);
+      addFull(wrapNum(first.n + 1), tier, first.test);
+      rows.push([p.name, "1等の前後の番号"]);
+    } else if (r.type === "otherGroup") {
+      addFull(first.n, tier, g => !first.test(g));
+      rows.push([p.name, "1等の組違い同番号"]);
+    } else if (r.type === "suffix") {
+      const mod = 10 ** r.digits, flags = new Uint8Array(mod), picked = [];
+      while (picked.length < r.count) {
+        const v = rand(mod);
+        if (!flags[v]) { flags[v] = 1; picked.push(pad(v, r.digits)); }
+      }
+      suffix.push({ tier, mod, flags, values: picked.map(Number) });
+      rows.push([p.name, `下${r.digits}ケタ ${picked.join("・")}番`]);
+    }
+  });
+  return { full, suffix, rows };
+}
+
+/* 指定した等級になる券 [組, 番号] を1枚作る */
+function winningTicket(lottery, draw, tier) {
+  const tail = draw.suffix.find(s => s.tier === tier);
+  if (tail) return [1 + rand(lottery.groups), NUM_MIN + rand(NUM_SPAN / tail.mod) * tail.mod + tail.values[rand(tail.values.length)]];
+  const list = (draw.lists ||= [])[tier] ||= [...draw.full].flatMap(([n, hits]) => hits.filter(h => h.tier === tier)
+    .flatMap(h => Array.from({ length: lottery.groups }, (_, i) => i + 1).filter(h.test).map(g => [g, n])));
+  return list[rand(list.length)];
+}
+
+/* 1枚を照合し、当たった等級ごとに onHit を呼ぶ（重複当せんはすべて数える） */
+function checkTicket(draw, group, num, onHit) {
+  const hits = draw.full.get(num);
+  if (hits) for (const h of hits) if (h.test(group)) onHit(h.tier);
+  for (const s of draw.suffix) if (s.flags[num % s.mod]) onHit(s.tier);
+}
+
+/* 券を発行して emit(組, 番号) に渡す。10枚ずつのセット、端数はセットの一部 */
+function issueTickets(lottery, qty, style, emit) {
+  const digits = [0,1,2,3,4,5,6,7,8,9];
+  for (let left = qty; left > 0; left -= 10) {
+    const k = Math.min(10, left);
+    if (style === "renban") {
+      // 同じ組で下1ケタ0〜9の連続番号
+      const g = 1 + rand(lottery.groups), base = NUM_MIN + rand(NUM_SPAN / 10) * 10;
+      for (let d = 0; d < k; d++) emit(g, base + d);
+    } else {
+      // 組はすべて別々、下1ケタは0〜9が1枚ずつ
+      for (let i = 9; i > 0; i--) { const j = rand(i + 1); [digits[i], digits[j]] = [digits[j], digits[i]]; }
+      const groups = new Set();
+      while (groups.size < k) groups.add(1 + rand(lottery.groups));
+      let i = 0;
+      for (const g of groups) emit(g, NUM_MIN + rand(NUM_SPAN / 10) * 10 + digits[i++]);
+    }
+  }
+}
+
+/* サッカーくじ: 14試合の結果(0・1・2)を3進数の整数1つで表し、はずれた試合数を数える */
+const BIG_MATCHES = 14, BIG_COMBOS = 3 ** BIG_MATCHES;
+const bigDigits = n => { const d = []; for (let i = 0; i < BIG_MATCHES; i++) { d.push(n % 3); n = Math.floor(n / 3); } return d; };
+function countMiss(result, pick) {
+  let miss = 0;
+  for (let i = 0; i < BIG_MATCHES; i++) { if (pick % 3 !== result[i]) miss++; pick = (pick / 3) | 0; }
+  return miss;
+}
+
+/* 結果からちょうど miss 試合だけ外した予想を作る */
+function missBy(result, miss) {
+  const d = [...result], at = d.map((_, i) => i);
+  pickNumbers(at, miss);
+  for (let k = 0; k < miss; k++) d[at[k]] = (d[at[k]] + 1 + rand(2)) % 3;
+  return d.reduceRight((n, v) => n * 3 + v, 0);
+}
+
+/* ロト: 1〜max の数字を混ぜて先頭の k 個を取る(重複なし) */
+function pickNumbers(deck, k) {
+  for (let i = 0; i < k; i++) {
+    const j = i + rand(deck.length - i), t = deck[i];
+    deck[i] = deck[j]; deck[j] = t;
+  }
+}
+const numbersExcept = (max, skip) => Array.from({ length: max }, (_, i) => i + 1).filter(n => !skip.includes(n));
+const ascending = (a, b) => a - b;
+function makeDraw(l, main, bonus) {
+  const mark = new Uint8Array(l.max + 1);
+  main.forEach(n => mark[n] = 1); bonus.forEach(n => mark[n] = 2);
+  return { main: main.sort(ascending), bonus: bonus.sort(ascending), mark };
+}
+/* 抽せん。mark[数字] は 本数字=1、ボーナス数字=2、それ以外=0。include は本数字に必ず入れる数字 */
+function drawLoto(l, include = []) {
+  const deck = numbersExcept(l.max, include), rest = l.pick - include.length;
+  pickNumbers(deck, rest + l.bonus);
+  return makeDraw(l, [...include, ...deck.slice(0, rest)], deck.slice(rest, rest + l.bonus));
+}
+/* 本数字の一致数とボーナス数字の有無から等級を決める(上の等級を優先。はずれは -1) */
+const lotoTier = (l, main, hasBonus) => l.prizes.findIndex(p => p.match === main && (!p.needsBonus || hasBonus));
+const lotoText = nums => nums.map(n => String(n).padStart(2, "0")).join(" ");
+/* 1口の等級ごとの確率 */
+function lotoOdds(l) {
+  const rest = l.max - l.pick, all = combinations(l.max, l.pick);
+  const odds = new Array(l.prizes.length).fill(0);
+  for (let m = 0; m <= l.pick; m++) {
+    const without = combinations(l.pick, m) * combinations(rest - l.bonus, l.pick - m);
+    const withBonus = combinations(l.pick, m) * combinations(rest, l.pick - m) - without;
+    [without, withBonus].forEach((ways, hasBonus) => {
+      const tier = lotoTier(l, m, hasBonus);
+      if (tier >= 0) odds[tier] += ways / all;
+    });
+  }
+  return odds;
+}
+/* fixed を含み、抽せん結果に対してちょうど指定の等級になる番号を1口作る */
+function makeLotoTicket(l, draw, tier, fixed) {
+  const p = l.prizes[tier], ticket = [...fixed];
+  const take = (list, k) => { const c = list.filter(n => !ticket.includes(n)); pickNumbers(c, k); ticket.push(...c.slice(0, k)); };
+  take(draw.main, p.match - fixed.filter(n => draw.mark[n] === 1).length);
+  if (p.needsBonus && !ticket.some(n => draw.mark[n] === 2)) take(draw.bonus, 1);
+  take(numbersExcept(l.max, []).filter(n => !draw.mark[n]), l.pick - ticket.length);
+  return ticket.sort(ascending);
+}
+/* 選んだ数字のうち、指定の等級に必要な個数だけが当たる抽せん結果を作る(選んだ数が一致数より多いとき) */
+function drawForTier(l, tier, mine) {
+  const p = l.prizes[tier], own = [...mine], others = numbersExcept(l.max, mine);
+  pickNumbers(own, own.length);
+  const outside = l.pick - p.match, fromOwn = p.needsBonus ? 1 : 0;
+  pickNumbers(others, outside + l.bonus - fromOwn);
+  return makeDraw(l, [...own.slice(0, p.match), ...others.slice(0, outside)],
+    [...own.slice(p.match, p.match + fromOwn), ...others.slice(outside, outside + l.bonus - fromOwn)]);
+}
+
+const ENGINES = {
+  loto: {
+    options: [{ id: "carry", label: "キャリーオーバー", choices: [["off", "繰越なし"], ["on", "繰越あり"]] }],
+    labels: { head: "", draw: "抽せん結果", number: "数字", ticket: "選ばれた数字" },
+    amountOf: (prize, opts) => opts.carry === "on" && prize.carry ? prize.carry : prize.amount,
+    odds: lottery => lotoOdds(lottery),
+    purchase(lottery, qty, opts) {
+      const fixed = opts.fixed || [];           // 自分で選んだ数字(全口共通)
+      const free = lottery.pick - fixed.length;
+      const plan = boostPlan(this.odds(lottery), opts);
+      const queue = new Array(forcedFirst(qty)).fill(0);   // 先頭の口から順に当てる等級
+      let draw = null, steered = false;
+      if (plan && fixed.length) {
+        // 番号を選んでいるときは抽せん側を寄せる。当たりに寄せた回は、全部の口が同じ等級で当たる
+        const tier = plan.pick();
+        if (tier >= 0) {
+          steered = true;
+          draw = fixed.length > lottery.prizes[tier].match || !free ? drawForTier(lottery, tier, fixed) : drawLoto(lottery, fixed);
+          if (free) { queue.length = qty; queue.fill(tier); }   // 全部選んだ場合は、照合するだけで全口がこの等級になる
+        }
+      }
+      if (queue.length && fixed.length) steered = true;
+      if (!draw) draw = drawLoto(lottery, steered ? fixed : []);
+      const amounts = lottery.prizes.map(p => this.amountOf(p, opts));
+      const counts = new Array(lottery.prizes.length).fill(0);
+      const table = Array.from({ length: lottery.pick + 1 }, (_, m) => [lotoTier(lottery, m, false), lotoTier(lottery, m, true)]);
+      const deck = numbersExcept(lottery.max, fixed);
+      const fixedMain = fixed.filter(n => draw.mark[n] === 1).length, fixedBonus = fixed.some(n => draw.mark[n] === 2) ? 1 : 0;
+      let winners = [];
+      const byAmount = (a, b) => b.amount - a.amount;
+      for (let i = 0; i < qty; i++) {
+        const want = i < queue.length ? queue[i] : plan && !fixed.length ? plan.pick() : -1;
+        let tier = want, numbers = null;
+        if (want >= 0) numbers = makeLotoTicket(lottery, draw, want, fixed);
+        else {
+          pickNumbers(deck, free);               // 選んでいない分は1口ごとに自動で選ぶ
+          let main = fixedMain, bonus = fixedBonus;
+          for (let j = 0; j < free; j++) { const m = draw.mark[deck[j]]; if (m === 1) main++; else if (m === 2) bonus = 1; }
+          tier = table[main][bonus];
+          if (tier < 0) continue;
+          numbers = [...fixed, ...deck.slice(0, free)].sort(ascending);
+        }
+        counts[tier]++;
+        winners.push({ ticket: lotoText(numbers), tier: lottery.prizes[tier].name, amount: amounts[tier] });
+        if (winners.length >= MAX_WINNERS_SHOWN * 4) winners = winners.sort(byAmount).slice(0, MAX_WINNERS_SHOWN);
+      }
+      const tiers = {};
+      lottery.prizes.forEach((p, i) => tiers[p.id] = { count: counts[i], amount: counts[i] * amounts[i] });
+      // 選んだ番号に寄せた抽せんは、出た回数に数えない
+      return { tiers, drawn: steered ? null : draw.main, drawRows: [["本数字", lotoText(draw.main)], ["ボーナス数字", lotoText(draw.bonus)]],
+        winners: winners.sort(byAmount).slice(0, MAX_WINNERS_SHOWN) };
+    }
+  },
+  big: {
+    options: [{ id: "carry", label: "キャリーオーバー", choices: [["on", "繰越あり"], ["off", "繰越なし"]] }],
+    labels: { head: "", draw: "くじ結果", number: "14試合の結果", ticket: "選ばれた数字" },
+    amountOf: (prize, opts) => opts.carry === "off" && prize.noCarry ? prize.noCarry : prize.amount,
+    odds: lottery => lottery.prizes.map((p, miss) => combinations(BIG_MATCHES, miss) * 2 ** miss / BIG_COMBOS),
+    purchase(lottery, qty, opts) {
+      const plan = boostPlan(this.odds(lottery), opts);
+      const code = rand(BIG_COMBOS), result = bigDigits(code), forced = forcedFirst(qty);
+      const amounts = lottery.prizes.map(p => this.amountOf(p, opts));
+      const counts = new Array(lottery.prizes.length).fill(0);
+      let winners = [];
+      const byAmount = (a, b) => b.amount - a.amount;
+      for (let i = 0; i < qty; i++) {
+        const want = i < forced ? 0 : plan ? plan.pick() : -1;
+        const pick = want < 0 ? rand(BIG_COMBOS) : missBy(result, want);
+        const tier = countMiss(result, pick);   // はずれ0試合=1等 … 5試合=6等
+        if (tier >= lottery.prizes.length) continue;
+        counts[tier]++;
+        winners.push({ ticket: bigDigits(pick).join(""), tier: lottery.prizes[tier].name, amount: amounts[tier] });
+        if (winners.length >= MAX_WINNERS_SHOWN * 4) winners = winners.sort(byAmount).slice(0, MAX_WINNERS_SHOWN);
+      }
+      const tiers = {};
+      lottery.prizes.forEach((p, i) => tiers[p.id] = { count: counts[i], amount: counts[i] * amounts[i] });
+      return { tiers, drawRows: [["結果", result.join("")]], winners: winners.sort(byAmount).slice(0, MAX_WINNERS_SHOWN) };
+    }
+  },
+  jumbo: {
+    labels: { head: "等級", draw: "当せん番号", number: "番号", ticket: "券" },
+    amountOf: prize => prize.amount,
+    options: [{ id: "style", label: "買い方", choices: [["renban", "連番"], ["bara", "バラ"]] }],
+    odds(lottery) {
+      const first = lottery.prizes[0].rule, groups = lottery.groups;
+      const firstGroups = first.byGroupDigit ? groups / 10 : 1;
+      return lottery.prizes.map(({ rule: r }) => {
+        if (r.type === "suffix") return r.count / 10 ** r.digits;
+        const tickets = r.type === "first" ? firstGroups : r.type === "adjacent" ? 2 * firstGroups
+          : r.type === "otherGroup" ? groups - firstGroups : r.count * (r.byGroupDigit ? groups / 10 : 1);
+        return tickets / (groups * NUM_SPAN);
+      });
+    },
+    purchase(lottery, qty, opts) {
+      const draw = drawJumbo(lottery), plan = boostPlan(this.odds(lottery), opts, true);
+      const counts = new Array(lottery.prizes.length).fill(0);
+      let winners = [];
+      const byAmount = (a, b) => b.amount - a.amount;
+      let forced = forcedFirst(qty);
+      issueTickets(lottery, qty, opts.style, (g, n) => {
+        let want = -1;
+        if (forced > 0) { forced--; want = 0; } else if (plan) want = plan.pick();
+        if (want >= 0) [g, n] = winningTicket(lottery, draw, want);
+        checkTicket(draw, g, n, tier => {
+          counts[tier]++;
+          const p = lottery.prizes[tier];
+          winners.push({ ticket: `${pad(g, 2)}組 ${n}番`, tier: p.name, amount: p.amount });
+          if (winners.length >= MAX_WINNERS_SHOWN * 4) winners = winners.sort(byAmount).slice(0, MAX_WINNERS_SHOWN);
+        });
+      });
+      const tiers = {};
+      lottery.prizes.forEach((p, i) => tiers[p.id] = { count: counts[i], amount: counts[i] * p.amount });
+      return { tiers, drawRows: draw.rows, winners: winners.sort(byAmount).slice(0, MAX_WINNERS_SHOWN) };
+    }
+  }
+};
+
+/* ===== くじの定義 =====
+   同じ形式(ジャンボ・ロト)のくじは、ここに1件足すだけで増やせる。 */
+const LOTTERIES = [
+  { id: "nenmatsu", name: "ジャンボ", engine: "jumbo", price: 300, unit: "枚", groups: 200, prizes: [
+    { id: "p1",   name: "1等",         amount: 700000000, rule: { type: "first" } },
+    { id: "adj",  name: "1等の前後賞", amount: 150000000, rule: { type: "adjacent" } },
+    { id: "kumi", name: "1等の組違い賞", amount: 100000,  rule: { type: "otherGroup" } },
+    { id: "p2",   name: "2等", amount: 100000000, rule: { type: "number", count: 1 } },
+    { id: "p3",   name: "3等", amount: 10000000,  rule: { type: "number", count: 2 } },
+    { id: "p4",   name: "4等", amount: 1000000,   rule: { type: "number", count: 3, byGroupDigit: true } },
+    { id: "p5",   name: "5等", amount: 10000,     rule: { type: "suffix", digits: 3, count: 3 } },
+    { id: "p6",   name: "6等", amount: 3000,      rule: { type: "suffix", digits: 2, count: 1 } },
+    { id: "p7",   name: "7等", amount: 300,       rule: { type: "suffix", digits: 1, count: 1 } }
+  ]},
+  { id: "mini", name: "ジャンボミニ", engine: "jumbo", price: 300, unit: "枚", groups: 100, prizes: [
+    { id: "p1",  name: "1等",         amount: 30000000, rule: { type: "first", byGroupDigit: true } },
+    { id: "adj", name: "1等の前後賞", amount: 10000000, rule: { type: "adjacent" } },
+    { id: "p2",  name: "2等", amount: 1000000, rule: { type: "number", count: 1, byGroupDigit: true } },
+    { id: "p3",  name: "3等", amount: 30000,   rule: { type: "suffix", digits: 4, count: 3 } },
+    { id: "p4",  name: "4等", amount: 10000,   rule: { type: "suffix", digits: 3, count: 3 } },
+    { id: "p5",  name: "5等", amount: 3000,    rule: { type: "suffix", digits: 2, count: 1 } },
+    { id: "p6",  name: "6等", amount: 300,     rule: { type: "suffix", digits: 1, count: 1 } }
+  ]},
+  // 1等は上限額(繰越あり6億円・なし3億円)、2等以下は配分割合から計算した理論値(10円未満切り捨て)
+  { id: "big", name: "サッカーくじ", engine: "big", price: 300, unit: "口", prizes: [
+    { id: "p1", name: "1等", amount: 600000000, noCarry: 300000000 },
+    { id: "p2", name: "2等", amount: 1793610 },
+    { id: "p3", name: "3等", amount: 39420 },
+    { id: "p4", name: "4等", amount: 7390 },
+    { id: "p5", name: "5等", amount: 1340 },
+    { id: "p6", name: "6等", amount: 550 }
+  ]},
+  // ロトの当せん金は理論値。繰越ありの1等は上限額
+  { id: "loto6", name: "ロト6", engine: "loto", price: 200, unit: "口", max: 43, pick: 6, bonus: 1, prizes: [
+    { id: "p1", name: "1等", amount: 200000000, carry: 600000000, match: 6 },
+    { id: "p2", name: "2等", amount: 10000000, match: 5, needsBonus: true },
+    { id: "p3", name: "3等", amount: 300000,   match: 5 },
+    { id: "p4", name: "4等", amount: 6800,     match: 4 },
+    { id: "p5", name: "5等", amount: 1000,     match: 3 }
+  ]},
+  { id: "loto7", name: "ロト7", engine: "loto", price: 300, unit: "口", max: 37, pick: 7, bonus: 2, prizes: [
+    { id: "p1", name: "1等", amount: 700000000, carry: 1200000000, match: 7 },
+    { id: "p2", name: "2等", amount: 6100000, match: 6, needsBonus: true },
+    { id: "p3", name: "3等", amount: 500000,  match: 6 },
+    { id: "p4", name: "4等", amount: 6500,    match: 5 },
+    { id: "p5", name: "5等", amount: 1400,    match: 4 },
+    { id: "p6", name: "6等", amount: 1000,    match: 3, needsBonus: true }
+  ]},
+  // ミニロトにはキャリーオーバーがない
+  { id: "miniloto", name: "ミニロト", engine: "loto", price: 200, unit: "口", max: 31, pick: 5, bonus: 1, options: [], prizes: [
+    { id: "p1", name: "1等", amount: 10000000, match: 5 },
+    { id: "p2", name: "2等", amount: 150000,   match: 4, needsBonus: true },
+    { id: "p3", name: "3等", amount: 10000,    match: 4 },
+    { id: "p4", name: "4等", amount: 1000,     match: 3 }
+  ]}
+];
+</script>
+
+<script>
+/* ===== 画面 ===== */
+const $ = id => document.getElementById(id);
+const yen = n => n.toLocaleString("ja-JP") + "円";
+const shortYen = n => n >= 1e8 ? n / 1e8 + "億円" : n >= 1e4 && n % 1000 === 0 ? (n / 1e4).toLocaleString("ja-JP") + "万円" : yen(n);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const MAX_QTY = 100000;
+
+let totals, lastResults = {}, timer = null, running = false;
+let current = LOTTERIES[0];
+let tierCells = {};
+const optionsOf = l => l.options || ENGINES[l.engine].options;
+const chosen = {};   // くじごとに選んだ買い方・繰越の有無
+const picks = {};    // ロトごとに自分で選んだ数字
+let freq = {};       // ロトごとの抽せん回数と、本数字として出た回数
+let freqCells = [];
+let boost = 0;      // 確率アップの倍率。0はオフ
+const picksOf = l => picks[l.id] ||= new Set();
+const emptyFreq = () => Object.fromEntries(LOTTERIES.filter(l => l.engine === "loto").map(l => [l.id, { draws: 0, counts: new Array(l.max + 1).fill(0) }]));
+const two = n => String(n).padStart(2, "0");
+
+const emptyTotals = () => Object.fromEntries(LOTTERIES.map(l => [l.id, {
+  invested: 0, tickets: 0, times: 0, won: 0,
+  tiers: Object.fromEntries(l.prizes.map(p => [p.id, { count: 0, amount: 0 }]))
+}]));
+const sum = key => LOTTERIES.reduce((s, l) => s + totals[l.id][key], 0);
+const say = text => $("message").textContent = text;
+const isEndless = () => document.querySelector("input[name=mode]:checked").value === "endless";
+
+function radio(name, value, text, checked, onChange) {
+  const label = el("label"), r = el("input");
+  r.type = "radio"; r.name = name; r.value = value; r.checked = checked;
+  r.addEventListener("change", onChange);
+  label.append(r, el("span", text));
+  return label;
+}
+
+function buildStatic() {
+  LOTTERIES.forEach((l, i) => $("lotteries").append(radio("lottery", l.id, l.name, i === 0, () => switchLottery(l))));
+}
+
+function selectLottery(l) {
+  current = l;
+  $("unit").textContent = l.unit;
+  const box = $("engineOptions"); box.textContent = "";
+  for (const o of optionsOf(l)) {
+    const key = l.id + "." + o.id, prev = chosen[key];
+    const seg = el("span", undefined, "seg"); seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", o.label);
+    o.choices.forEach(([value, text], i) => seg.append(radio("opt-" + o.id, value, text, prev ? prev === value : i === 0,
+      () => { chosen[key] = value; updatePrizes(); })));
+    box.append(seg);
+  }
+  const select = $("winStop"); select.textContent = "";
+  [...l.prizes].sort((a, b) => b.amount - a.amount).forEach(p => {
+    const o = el("option", p.name); o.value = p.amount;
+    if (p.amount >= 1000000) o.selected = true;   // 初期値は100万円以上のうち一番下の等級
+    select.append(o);
+  });
+  const body = $("tierRows"); body.textContent = ""; tierCells = {};
+  for (const p of l.prizes) {
+    const row = el("tr"), prize = el("td"), count = el("td"), amount = el("td");
+    row.append(el("td", p.name), prize, count, amount);
+    body.append(row);
+    tierCells[p.id] = { row, name: row.firstChild, prize, count, amount };
+  }
+  updatePrizes();
+  markBoosted();
+  buildPicker();
+  buildFreq();
+  say("");
+  updateCost();
+  syncInputs();
+  render();
+}
+
+const selectedOptions = () => Object.fromEntries(optionsOf(current).map(o =>
+  [o.id, document.querySelector(`input[name="opt-${o.id}"]:checked`).value]));
+
+/* 選んでいる条件に合わせて、表の当せん金を書き換える */
+function updatePrizes() {
+  const opts = selectedOptions();
+  for (const p of current.prizes) tierCells[p.id].prize.textContent = shortYen(ENGINES[current.engine].amountOf(p, opts));
+}
+
+/* 数字を選ぶ欄(ロトだけ) */
+function buildPicker() {
+  $("picker").hidden = current.engine !== "loto";
+  const grid = $("numberGrid"); grid.textContent = "";
+  if ($("picker").hidden) return;
+  for (let n = 1; n <= current.max; n++) {
+    const b = el("button", two(n)); b.type = "button"; b.value = n;
+    b.addEventListener("click", () => {
+      const set = picksOf(current);
+      if (!set.delete(n) && set.size < current.pick) set.add(n);
+      updatePicker();
+    });
+    grid.append(b);
+  }
+  updatePicker();
+}
+
+function updatePicker() {
+  const set = picksOf(current), full = set.size >= current.pick, rest = current.pick - set.size;
+  for (const b of $("numberGrid").children) {
+    const on = set.has(Number(b.value));
+    b.setAttribute("aria-pressed", on);
+    b.disabled = !on && full;
+  }
+  const text = [...set].sort((a, b) => a - b).map(two).join(" ");
+  $("pickerLabel").textContent = !set.size ? "自分で番号を選ぶ（今はおまかせ）" : rest ? `番号：${text}＋おまかせ${rest}個` : `番号：${text}`;
+  $("pickerNote").textContent = !set.size ? `${current.pick}個まで。選ばない分はおまかせ` : rest ? `あと${rest}個。選ばない分は1口ごとにおまかせ` : "全部の口がこの番号になります";
+  $("clearPicks").disabled = !set.size;
+}
+
+/* 番号ごとの出た回数(ロトだけ) */
+function buildFreq() {
+  $("freqBox").hidden = current.engine !== "loto";
+  const grid = $("freqGrid"); grid.textContent = ""; freqCells = [];
+  if ($("freqBox").hidden) return;
+  for (let n = 1; n <= current.max; n++) {
+    const cell = el("div"), count = el("span");
+    cell.append(el("b", two(n)), count); grid.append(cell);
+    freqCells[n] = { cell, count };
+  }
+}
+
+function renderFreq() {
+  if (current.engine !== "loto") return;
+  const f = freq[current.id], numbers = freqCells.map((_, n) => n).filter(Boolean);
+  const values = numbers.map(n => f.counts[n]), low = Math.min(...values), high = Math.max(...values);
+  if (document.querySelector("input[name=freqSort]:checked").value === "count") numbers.sort((a, b) => f.counts[b] - f.counts[a] || a - b);
+  numbers.forEach((n, order) => {
+    const c = freqCells[n];
+    c.cell.style.order = order;
+    c.cell.style.background = high > low ? `rgba(31,95,191,${((f.counts[n] - low) / (high - low) * .3).toFixed(3)})` : "";
+    c.count.textContent = f.counts[n].toLocaleString();
+  });
+  $("freqNote").textContent = `このシミュレーターで抽せんした${f.draws.toLocaleString()}回分の本数字`;
+}
+
+/* 1等が出たら、リセットするまで残す欄に追加する */
+function addJackpot(l, result, opts) {
+  const top = l.prizes[0], count = result.tiers[top.id].count;
+  if (!count) return;
+  const number = result.drawRows[0][1], t = totals[l.id];
+  const tickets = [...new Set(result.winners.filter(w => w.tier === top.name).map(w => w.ticket))].filter(x => x !== number);
+  const item = el("li");
+  item.append(el("span", `${l.name}　${shortYen(ENGINES[l.engine].amountOf(top, opts))} × ${count.toLocaleString()}口`),
+    el("strong", `当選番号　${number}`));
+  if (tickets.length) item.append(el("span", `当たったくじ　${tickets.join("、")}`));
+  item.append(el("span", `${t.times.toLocaleString()}回目の購入（投資額 ${yen(t.invested)}）${opts.boost ? `／確率${opts.boost.toLocaleString()}倍` : ""}`));
+  $("jackpotList").append(item);
+  $("jackpot").hidden = false;
+}
+
+function updateCost() {
+  const q = Number($("qty").value);
+  $("cost").textContent = Number.isInteger(q) && q > 0 ? `＝${yen(q * current.price)}` : "";
+}
+
+/* 入力を読み取る。問題があれば文字列を返す */
+function readSettings() {
+  const qty = Number($("qty").value);
+  if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) return `一度に買う数は1〜${MAX_QTY.toLocaleString()}の整数にしてください。`;
+  const endless = isEndless();
+  let interval = Math.round(Number($("interval").value) * 100) / 100;
+  if (endless) {
+    if (!(interval >= 0.01 && interval <= 3600)) return "購入間隔は0.01〜3600秒にしてください。";
+    $("interval").value = interval;
+  }
+  const budget = $("useBudget").checked ? Number($("budget").value) : Infinity;
+  if (!(budget > 0)) return "予算は1円以上にしてください。";
+  const winStop = endless && $("useWinStop").checked ? Number($("winStop").value) : Infinity;
+  const opts = selectedOptions();
+  if (boost) opts.boost = boost;
+  if (current.engine === "loto") opts.fixed = [...picksOf(current)].sort((a, b) => a - b);
+  return { lottery: current, qty, endless, interval, budget, winStop, opts };
+}
+
+function buyOnce(s) {
+  const l = s.lottery, cost = s.qty * l.price;
+  if (sum("invested") + cost > s.budget) return false;
+  const result = ENGINES[l.engine].purchase(l, s.qty, s.opts);
+  const t = totals[l.id];
+  t.invested += cost; t.tickets += s.qty; t.times++;
+  for (const p of l.prizes) {
+    const r = result.tiers[p.id];
+    t.tiers[p.id].count += r.count; t.tiers[p.id].amount += r.amount; t.won += r.amount;
+  }
+  lastResults[l.id] = result;
+  if (result.drawn) { const f = freq[l.id]; f.draws++; for (const n of result.drawn) f.counts[n]++; }
+  addJackpot(l, result, s.opts);
+  return true;
+}
+
+const signed = b => (b > 0 ? "+" : "") + yen(b);
+const rate = (won, invested) => invested ? (won / invested * 100).toFixed(1) + "%" : "—";
+
+function render() {
+  const l = current, t = totals[l.id], b = t.won - t.invested;
+  $("invested").textContent = yen(t.invested);
+  $("tickets").textContent = t.tickets.toLocaleString() + l.unit;
+  $("won").textContent = yen(t.won);
+  $("balance").textContent = signed(b);
+  $("balance").className = b > 0 ? "plus" : b < 0 ? "minus" : "";
+  $("rate").textContent = rate(t.won, t.invested);
+  let hits = 0;
+  for (const p of l.prizes) {
+    const v = t.tiers[p.id], n = tierCells[p.id];
+    hits += v.count;
+    n.count.textContent = v.count.toLocaleString() + "口";
+    n.amount.textContent = yen(v.amount);
+    n.row.className = v.count ? "hit" : "";
+  }
+  $("hits").textContent = hits.toLocaleString() + "口";
+  renderFreq();
+  renderLast();
+}
+
+function renderLast() {
+  if (!$("lastBox").open) return;
+  const box = $("last"), result = lastResults[current.id];
+  if (!result) { box.textContent = "まだ購入していません。"; return; }
+  const table = (heads, rows) => {
+    const wrap = el("div", undefined, "scroll"), t = el("table"), h = el("tr");
+    heads.forEach(x => h.append(el("th", x))); t.append(h);
+    rows.forEach(r => { const tr = el("tr"); r.forEach(x => tr.append(el("td", x))); t.append(tr); });
+    wrap.append(t); return wrap;
+  };
+  const names = ENGINES[current.engine].labels;
+  box.textContent = "";
+  box.append(el("h3", names.draw), table([names.head, names.number], result.drawRows),
+    el("h3", `当たった${current.unit === "口" ? "くじ" : "券"}（高額順・最大${MAX_WINNERS_SHOWN}件）`),
+    result.winners.length ? table([names.ticket, "等級", "当せん金"], result.winners.map(w => [w.ticket, w.tier, yen(w.amount)])) : el("p", "当たりはありませんでした。"));
+}
+
+function setRunning(on) {
+  running = on;
+  $("settings").disabled = on;
+  $("buy").disabled = on;
+  $("stop").disabled = !on;
+}
+
+function stop(reason) {
+  clearTimeout(timer);
+  setRunning(false);
+  say(reason);
+}
+
+const budgetReason = "予算の上限に達するため停止しました。";
+const winReason = s => {
+  const hit = s.lottery.prizes.filter(p => p.amount >= s.winStop && lastResults[s.lottery.id].tiers[p.id].count)
+    .sort((a, b) => b.amount - a.amount)[0];
+  return hit ? `${hit.name}（${shortYen(ENGINES[s.lottery.engine].amountOf(hit, s.opts))}）が当たりました！` : null;
+};
+
+function start() {
+  const s = readSettings();
+  if (typeof s === "string") return say(s);
+  const began = performance.now();
+  if (!buyOnce(s)) return say("予算の上限を超えるため購入できません。");
+  render();
+  if (!s.endless) {
+    const t = Object.values(lastResults[s.lottery.id].tiers).reduce((a, r) => a + r.amount, 0);
+    return say(t ? `今回の当せん金は${yen(t)}です。` : "今回は当たりなしでした。");
+  }
+  setRunning(true);
+  say("エンドレス購入中…");
+  const afterPurchase = startedAt => {
+    const win = winReason(s);
+    if (win) return stop(win + " 停止しました。");
+    if (sum("invested") + s.qty * s.lottery.price > s.budget) return stop(budgetReason);
+    // 判定と表示にかかった時間を差し引いて、次の購入を予約する
+    const wait = Math.max(0, s.interval * 1000 - (performance.now() - startedAt));
+    timer = setTimeout(() => { if (!running) return; const t = performance.now(); buyOnce(s); render(); afterPurchase(t); }, wait);
+  };
+  afterPurchase(began);
+}
+
+function reset(message) {
+  stop(message);
+  totals = emptyTotals(); lastResults = {}; freq = emptyFreq();
+  $("jackpot").hidden = true; $("jackpotList").textContent = "";
+  render();
+}
+
+/* 結果があったときだけ、理由を添えて知らせる */
+const resetBecause = reason => reset(sum("times") ? `${reason}ので、結果をリセットしました。` : "");
+
+function switchLottery(l) {
+  resetBecause("くじを切り替えた");
+  const message = $("message").textContent;
+  selectLottery(l);
+  say(message);
+}
+
+/* 確率アップ中は、倍になる等級の名前を赤くする */
+function markBoosted() {
+  const plan = boostPlan(ENGINES[current.engine].odds(current), { boost });
+  current.prizes.forEach((p, i) => tierCells[p.id].name.classList.toggle("up", !!plan && plan.targets.some(t => t.tier === i)));
+}
+
+function renderBoost() {
+  $("boostLabel").textContent = boost ? "確率アップ中" : "確率アップ";
+  $("resultCard").classList.toggle("boosted", !!boost);
+  $("rateLabel").textContent = boost ? "回収率（確率アップ中）" : "回収率";
+  markBoosted();
+}
+
+function syncInputs() {
+  const endless = isEndless(), budget = $("useBudget").checked, win = $("useWinStop").checked;
+  $("interval").disabled = !endless;
+  $("budget").disabled = !budget;
+  $("useWinStop").disabled = !endless;
+  $("winStop").disabled = !endless || !win;
+  $("buy").textContent = endless ? "購入スタート" : "購入する";
+  const on = [budget && "予算", endless && win && "当せん"].filter(Boolean);
+  $("autoStopLabel").textContent = "自動停止：" + (on.length ? on.join("・") + "で停止" : "なし");
+}
+
+buildStatic();
+totals = emptyTotals();
+freq = emptyFreq();
+selectLottery(current);
+$("clearPicks").addEventListener("click", () => { picksOf(current).clear(); updatePicker(); });
+document.querySelectorAll("input[name=freqSort]").forEach(i => i.addEventListener("change", renderFreq));
+document.querySelectorAll("input[name=mode], #useBudget, #useWinStop").forEach(i => i.addEventListener("change", syncInputs));
+$("qty").addEventListener("input", updateCost);
+$("lastBox").addEventListener("toggle", renderLast);
+$("buy").addEventListener("click", start);
+$("stop").addEventListener("click", () => stop("ストップしました。"));
+$("reset").addEventListener("click", () => reset("リセットしました。"));
+[0, ...BOOST_LEVELS].forEach(v => $("boost").append(radio("boost", v, v ? `${v.toLocaleString()}倍` : "オフ", v === 0,
+  () => { boost = v; renderBoost(); resetBecause("確率を切り替えた"); })));
+renderBoost();
+</script>
+</body>
+</html>
