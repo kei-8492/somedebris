@@ -219,7 +219,7 @@ function play(pref,name,done){
 }
 
 // 離島
-const ISL_P=1/50; // 離島が出る確率（オプションが全部オフの時だけ）
+// 離島は「もう1つの行き先グループ」として扱う（オプションが全部オフの時だけ）。県と同じ確率で選ばれる
 const noOpt=()=>!document.querySelector('.opts input:checked');
 const ISL=[
 {n:"大島",k:"おおしま",pf:"東京都",t:"f",g:["浜松町",13],tr:"高速船",rt:"竹芝 → 大島",fare:8200,km:120,min:105},
@@ -333,9 +333,10 @@ function drawOki(){
     cand.push([k,s]);
   }
   if(inc)cand.push([47,null]);
-  if(noOpt()&&Math.random()<ISL_P){const il=ISL.filter(i=>i.t!=='f'&&i.pf!=='沖縄県');return drawIsland(il[rnd(il.length)],null,conv);}
+  if(noOpt())cand.push([48,null]);
   if(!cand.length){$('res').innerHTML='<p class="err">飛べる行き先がありません。'+(near&&!inc?'「出発県にも飛ぶ」をオンにしてください。':'')+'</p>';return;}
   const [pref,s]=cand[rnd(cand.length)];
+  if(pref===48){const il=ISL.filter(i=>i.t!=='f'&&i.pf!=='沖縄県');return drawIsland(il[rnd(il.length)],null,conv);}
   if(pref===47){const to=YUI[1+rnd(YUI.length-1)];play(PREF[47],yh(to),()=>show(yh(to),PREF[47],[],0,conv,{mode:'yui',yui:yuiFare(to[1]),yk:to[1],yn:to[0]}));return;}
   const to=s[rnd(s.length)];
   let best=null;
@@ -362,10 +363,10 @@ function draw(){
   let apt=null,ab=Infinity;
   APT.forEach(a=>{const pi=P.findIndex(p=>p[0]===a[0]);if(pi<0||!isFinite(physDist(r,pi)[0]))return;const d=hav(P[dep][3],P[dep][2],a[2],a[3]);if(d<ab){ab=d;apt={a,pi};}});
   if(near)apt=null;
-  if(noOpt()&&Math.random()<ISL_P){const il=islPool(r,false,false,depPref);if(il.length)return drawIsland(il[rnd(il.length)],r,conv);}
-  const okiN=apt?1:0,total=cand.length+okiN;
+  const il=noOpt()?islPool(r,false,false,depPref):[],islN=il.length?1:0,okiN=apt?1:0,total=cand.length+okiN+islN;
   if(!total){$('res').innerHTML=`<p class="err">飛べる行き先がありません。${near&&!inc?'「出発県にも飛ぶ」をオンにしてください。':''}</p>`;return;}
   const pick=rnd(total);
+  if(pick===cand.length+okiN)return drawIsland(il[rnd(il.length)],r,conv);
   if(pick===cand.length)return okinawa(r,apt);
   const [pref,s]=cand[pick],to=s[rnd(s.length)];
   const [t,node]=physDist(r,to);
