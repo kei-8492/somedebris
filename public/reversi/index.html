@@ -16,7 +16,7 @@
 <style>
   :where(#app, #app *) { margin: 0; padding: 0; }
   :root { color-scheme: light; }
-  #app { width: min(calc(100% - 24px), 400px, max(260px, calc(100vh - 210px))); margin: 4px auto 0; color: #222; font-size: 16px; line-height: normal; }
+  #app { width: min(calc(100% - 24px), 400px, max(260px, calc(100vh - 330px))); margin: 16px auto 0; color: #222; font-size: 16px; line-height: normal; }
   h1 { font-size: 20px; text-align: center; }
   .sub { font-size: 12px; color: #666; text-align: center; margin: 2px 0 10px; }
   #score { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -44,14 +44,21 @@
   .buttons button.primary { background: #1f5fbf; border-color: #1f5fbf; color: #fff; }
   .buttons button:disabled { opacity: .4; cursor: default; }
   #record { font-size: 12px; color: #666; text-align: center; margin-top: 8px; }
+
+#app h1{text-align:left;font-size:26px;font-weight:900;line-height:1.3;border-bottom:3px solid #111;padding-bottom:8px}
+#app .sub{text-align:left;color:#555;margin:8px 0 12px}
+#app .side{border-radius:0}#app .side.turn{border-color:#111}
+#app .chip{flex:none}
+#app #board{border-radius:0}
+#app .buttons button{border-radius:0;border:2px solid #111;background:#f4f4f2;color:#111}
+#app .buttons button.primary{background:#3a3a3a;border-color:#3a3a3a;color:#fff;letter-spacing:.1em}
+#app #record{color:#555}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6858952877312935"
      crossorigin="anonymous"></script>
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="/">Some Debris</a>
-</header>
+<header class="top"><div class="wrap"><a class="brand" href="/"><svg viewBox="0 0 48 48"><ellipse cx="24" cy="26" rx="22" ry="6" fill="none" stroke="#4a4a4a" stroke-width="2.1" transform="rotate(-30 24 26)"/><defs><clipPath id="h"><circle cx="24" cy="26" r="11"/></clipPath></defs><circle cx="24" cy="26" r="11" fill="#f4f4f2"/><g clip-path="url(#h)" stroke="#b9b9b6" stroke-width="1.6" transform="rotate(-30 24 26)"><path d="M10 19H38M10 23H38M10 27H38M10 31H38M10 35H38" transform="translate(0 -1)"/></g><circle cx="24" cy="26" r="11" fill="none" stroke="#4a4a4a" stroke-width="1.5"/><path d="M2 26A22 6 0 0 0 46 26" fill="none" stroke="#f4f4f2" stroke-width="4" transform="rotate(-30 24 26)"/><path d="M2 26A22 6 0 0 0 46 26" fill="none" stroke="#4a4a4a" stroke-width="2.1" transform="rotate(-30 24 26)"/><defs><clipPath id="T1"><circle cx="8" cy="8" r="4.2"/></clipPath></defs><circle cx="8" cy="8" r="4.2" fill="#e6e6e2"/><g clip-path="url(#T1)"><path d="M3 6.2Q8 4.6 13 6.4M3 9.2Q8 7.8 13 9.4" fill="none" stroke="#b9b9b6" stroke-width="1.3"/><circle cx="10.3" cy="10.6" r="1.8" fill="#cfcfcb"/></g><circle cx="8" cy="8" r="4.2" fill="none" stroke="#4a4a4a" stroke-width="1"/></svg>SOME DEBRIS</a><nav><a href="/#apps">APPS</a><a href="/#about">ABOUT</a></nav></div></header>
 <main class="page">
 <div id="app">
   <h1>絶対に勝てないリバーシ</h1>
@@ -69,10 +76,7 @@
   <p id="record"></p>
 </div>
 </main>
-<footer class="site-footer">
-  <nav><a href="/privacy/">プライバシーポリシー</a></nav>
-  <small>© 2026 Some Debris</small>
-</footer>
+<footer class="ft"><div class="wrap"><a href="/">← ホームへ戻る</a><a href="/privacy/">プライバシーポリシー</a></div></footer>
 <script id="core">
 const N = 6, BLACK = 1, WHITE = 2, LIVE = 21;
 const WASM_BASE64 = "AGFzbQEAAAABJwVgBH9/f38Bf2ACfn4BfmADfn5/AX5gBX5+f39/AX9gBH5+f38BfwMGBQABAgMEBAUBcAEBAQUEAQDRAQYJAX8BQZCIwAYLBxMCBm1lbW9yeQIABmNob29zZQAACtYdBcwFAwJ/Bn4GfyOAgICAAEGAAmsiBCSAgICAAEEAIQUCQCABrUIghiAArYQiBiADrUIghiACrYQiBxCBgICAACIIUA0AQQAhBSAEQYABaiEDIAQhAgNAIAYgByAIeiIJpyIBEIKAgIAAIQogAyABNgIAIAIgCiAHhSILIApCASAJhiAGhIQiChCBgICAAHunQShsIAsgCkEBQQMgCiAHhEJ/hUK//vz58+cPg3tCEFQbQeDyeUGgjQYQg4CAgABBAnRqNgIAIAJBBGohAiADQQRqIQMgBUEBaiEFIAhCf3wgCIMiCFBFDQALCyAFQQNqIQwgBUF+aiENIARBBHIhDkEAIQ8CQANAAkAgDyIAIAVHDQBBfyEDDAILIAAhAwJAIABBAWoiDyAFTw0AIA8hAiAAIQMCQCAFIABBf3NqQQNxRQ0AIAxBA3EhEEEAIQIgDiEBIAAhAwNAIAJBAWoiAiAAaiIRIAMgASgCACAEIANBAnRqKAIASBshAyABQQRqIQEgECACRw0ACyARQQFqIQILIA0gAGtBA0kNACAEIAJBAnRqIQEDQCACQQNqIAJBAmogAkEBaiACIAMgASgCACAEIANBAnRqKAIASBsiAyABQQRqKAIAIAQgA0ECdGooAgBIGyIDIAFBCGooAgAgBCADQQJ0aigCAEgbIgMgAUEMaigCACAEIANBAnRqKAIASBshAyABQRBqIQEgAkEEaiICIAVHDQALCyAEQYABaiAAQQJ0IgFqIgIoAgAhACACIARBgAFqIANBAnQiA2oiECgCADYCACAEIAFqIgEoAgAhESABIAQgA2oiAygCADYCACAQIAA2AgAgAyARNgIAIAxBA2ohDCAOQQRqIQ4gBiAHIAIoAgAiAxCCgICAACIIIAeFIAZCASADrYaEIAiEQX9BABCEgICAAEF/Sg0ACwsgBEGAAmokgICAgAAgAwv4AgEBfiABIACEQn+FIABCCIggAYMgAIQiAkIIiCABgyAChCICQgiIIAGDIAKEQhCIIAFCCIiDIABCCIYgAYMgAIQiAkIIhiABgyAChCICQgiGIAGDIAKEQhCGIAFCCIaDhCABQp68+PDhwweDIgEgAEIBiIMgAIQiAkIBiCABgyAChCICQgGIIAGDIAKEQgKIIAFCAYiDhCABIABCAYaDIACEIgJCAYYgAYMgAoQiAkIBhiABgyAChEIChiABQgGGg4QgASAAQgmGgyAAhCICQgmGIAGDIAKEIgJCCYYgAYMgAoRCEoYgAUIJhoOEIAEgAEIJiIMgAIQiAkIJiCABgyAChCICQgmIIAGDIAKEQhKIIAFCCYiDhCABIABCB4aDIACEIgJCB4YgAYMgAoQiAkIHhiABgyAChEIOhiABQgeGg4QgASAAQgeIgyAAhCIAQgeIIAGDIACEIgBCB4ggAYMgAIRCDoggAUIHiIOEg0K//vz58+cPgwvVAwEEfkIAQgEgAq0iA4YiBEIIiCABgyAEhCIFQgiIIAGDIAWEIgVCCIggAYMgBYRCCIggAYMiBSAFQgiIIACDUBtCAEKAAiADhiIFIAGDQgiGIgYgBiAFhCABg0IIhiAFhIQgAYNCCIYgBYQgAYMiBSAFQgiGIACDUBuEQgAgAUKevPjw4cMHgyIBIARCAYiDIASEIgVCAYggAYMgBYQiBUIBiCABgyAFhEIBiCABgyIFIAVCAYggAINQG4RCACABQgIgA4YiBYNCAYYiBiAGIAWEIAGDQgGGIAWEhCABg0IBhiAFhCABgyIFIAVCAYYgAINQG4RCACABQoAEIAOGIgWDQgmGIgYgBiAFhCABg0IJhiAFhIQgAYNCCYYgBYQgAYMiBSAFQgmGIACDUBuEQgAgASAEQgmIgyAEhCIFQgmIIAGDIAWEIgVCCYggAYMgBYRCCYggAYMiBSAFQgmIIACDUBuEQgAgAUKAASADhiIDg0IHhiIFIAUgA4QgAYNCB4YgA4SEIAGDQgeGIAOEIAGDIgMgA0IHhiAAg1AbhEIAIAEgBEIHiIMgBIQiBEIHiCABgyAEhCIEQgeIIAGDIASEQgeIIAGDIgEgAUIHiCAAg1AbhAvwAwIGfgJ/IAAgARCBgICAACEFAkAgAg0AIAVCoYCAgICgCIN7pyAFe6dqIAEgABCBgICAACIFe6cgBUKhgICAgKAIg3unamtBBmwgAEKhgICAgKAIg3unIAFCoYCAgICgCIN7p2tBGGxqIAEgAIRCf4VCv/78+fPnD4MiBUIJhiIGQoAEgyAFQgeGIgdCgCCDhCAFQgeIIghCgICAgCCDhCAFQgmIIglCgICAgIACg4QiCiAAg3unIAogAYN7p2tBdGxqIAVCAYYgBUIBiIQgBUIIhoQgBUIIiIQgBoQgCYQgB4QgCIRCv/78+fPnD4MiBSABg3unIAUgAIN7p2tBAXRqDwsCQAJAAkAgBVANAEEAIARrIQsgAkF/aiEMA0ACQCADQQAgACABIAV6IganEIKAgIAAIgcgAYVCASAGhiAAhCAHhCAMIAtBACADaxCDgICAAGsiAk4NACACIQMgAiAETg0DCyAFQn98IAWDIgVQRQ0ADAILCyABIAAQgYCAgABCAFINASAAeyIFpyEDAkACQCAFIAF7IgFYDQAgAyABp0EBdCADamtBJGohAgwBC0EAIQIgBSABWg0AIANBAXRBXGohAgsgAkHkAGwhAwsgAw8LQQAgASAAIAJBf2pBACAEa0EAIANrEIOAgIAAawvCDQcBfwF+BH8BfgZ/BH4HfyOAgICAAEGQBGsiBCSAgICAAEEAQQApA4CIgIAAQgF8NwOAiICAAAJAAkAgACABEIGAgIAAIgVCAFINAAJAIAEgABCBgICAAEIAUg0AIAB7IgWnIQYCQCAFIAF7IgBYDQAgBiAAp0EBdCAGamtBJGohBwwDC0EAIQcgBSAAWg0CIAZBAXRBXGohBwwCC0EAIAEgAEEAIANrQQAgAmsQhICAgABrIQcMAQsCQAJAIAEgAIR7pyIIQR1LDQBBfyEJAkAgAULP1tO+0ser2UJ+IABClfip+pe33puef36FIgpCHYggCoVCucuT59Htkay/f35CLYinIgtBGGwiBkGQiICAAGoiDCkDACAAUg0AIAZBmIiAgABqKQMAIAFSDQACQCALQRhsIg1BoIiAgABqLAAAIgYgA0gNACAGIQcMBAsgDUGhiICAAGosAAAiDSEHIA0gAkwNAyAGIQcgBiANRg0DIAMgDSADIA1IGyEDIAIgBiACIAZKGyECIAtBGGxBooiAgABqLAAAIQkLQQRBAyAIQQ1JG0ECIAhBEUkbQQEgCEEUSRshDiAEIQYgCEEXSSEPQQAhEANAIAAgASAFeiIRpyILEIKAgIAAIgogAYUiEkIBIBGGIACEIAqEIhMQgYCAgAAiFEKhgICAgKAIg3unIBR7p2ohDQJAAkAgDw0AIA1BBHRBAEFoQqGAgICAoAggEYhCAYNQG2ohDQwBCyASIBMgDkHg8nlBoI0GEIOAgIAAQQJ0IA1BKGxqIQ0LIAYgCzYCACAGQQhqIAo3AwAgBkEEakHA+0IgDSAJIAtGGzYCACAGQRBqIQYgEEEBaiEQIAVCf3wgBYMiBUIAUg0ADAILC0EAIQwgBCEGQQAhEANAIAZBCGogACABIAV6pyILEIKAgIAANwMAIAZBBGpBADYCACAGIAs2AgAgBkEQaiEGIBBBAWohECAFQn98IAWDIgVQRQ0ACwsCQCAIQRpLDQAgBCEGIBAhCwNAAkBCASAGKAIAIgmthiAAhCAGQQhqKQMAIgWEIhFCz9bTvtLHq9lCfiAFIAGFIgVClfip+pe33puef36FIgpCHYggCoVCucuT59Htkay/f35CLYinQRhsIg1BkIiAgABqKQMAIAVSDQAgDUGYiICAAGopAwAgEVINACADQQAgDUGhiICAAGoiDSwAACIPayIHSg0AIAxFDQMgDEEkOgARIAwgATcDCCAMIAA3AwAgDCAJOgASIAxBACAPazoAEEEAIA0sAABrIQcMAwsgBkEQaiEGIAtBf2oiCw0ACwsgEEEDaiEVIBBBfmohFkEAIANrIRcgBEE0aiEYIARBFGohGUGdfyEHIAhBHUshGiACIQhBACEJQX8hGwNAAkAgGg0AIAkhBgJAIAlBAWoiCyAQTw0AIAkhBgJAIBAgCUF/c2pBA3FFDQAgFUEDcSEPQQAhCyAZIQ0gCSEGA0AgC0EBaiILIAlqIg4gBiANKAIAIAQgBkEEdGooAgRIGyEGIA1BEGohDSAPIAtHDQALIA5BAWohCwsgFiAJa0EDSQ0AIBggC0EEdGohDQNAIAtBA2ogC0ECaiALQQFqIAsgBiANQVBqKAIAIAQgBkEEdGooAgRIGyIGIA1BYGooAgAgBCAGQQR0aigCBEgbIgYgDUFwaigCACAEIAZBBHRqKAIESBsiBiANKAIAIAQgBkEEdGooAgRIGyEGIA1BwABqIQ0gC0EEaiILIBBHDQALCyAEIAlBBHRqIgspAwAhBSALIAQgBkEEdGoiBikDADcDACALKQMIIQogCyAGKQMINwMIIAYgCjcDCCAGIAU3AwALQgEgBCAJQQR0aiIGKAIAIg2thiAAhCAGKQMIIgqEIQVBACAIayELIAogAYUhCgJAAkAgGg0AIAlFDQAgCEEAIAogBSAIQX9zIAsQhICAgAAiC2siBk4NASADIAZMDQELQQAgCiAFIBcgCxCEgICAAGshBgsgBiAHIAYgB0oiCxshByANIBsgCxshGwJAIAYgCCAGIAhKGyIIIANODQAgFUEDaiEVIBlBEGohGSAJQQFqIgkgEEcNAQsLIAxFDQBBJCELQVwhBgJAIAwpAwAgAFINACAMKQMIIAFSDQAgDCwAESELIAwsABAhBgsCQAJAIAcgAkoNACALIAcgCyAHSBshCwwBCyAHIAYgByAGIAdKGyAHIANIIg0bIQYgByALIA0bIQsLIAwgGzoAEiAMIAs6ABEgDCAGOgAQIAwgATcDCCAMIAA3AwALIARBkARqJICAgIAAIAcL";
