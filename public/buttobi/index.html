@@ -495,12 +495,11 @@ function add(c){
   const d=document.createElement('div');d.className='shr';
   d.innerHTML='<button type="button">画像を保存</button><button type="button">Xで投稿</button>';
   const dl=async()=>{const b=await blob(c),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='buttobi.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
-  d.firstChild.onclick=dl;
+  let canFile=false;
+  try{canFile=!!(navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]}));}catch(e){}
+  // スマホ：共有シートを開く（「画像を保存」で写真アプリに入る）／PC：ダウンロード
+  d.firstChild.onclick=canFile?async()=>{const b=await blob(c);try{await navigator.share({files:[new File([b],'buttobi.png',{type:'image/png'})]});}catch(e){if(e&&e.name!=='AbortError')dl();}}:dl;
   d.children[1].onclick=()=>window.open('https://x.com/intent/post?text='+encodeURIComponent(msg)+'&url='+encodeURIComponent(URL0),'_blank','noopener');
-  try{if(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]})){
-    const bt=document.createElement('button');bt.type='button';bt.textContent='共有';
-    bt.onclick=async()=>{const b=await blob(c);try{await navigator.share({files:[new File([b],'buttobi.png',{type:'image/png'})],text:msg,url:URL0});}catch(e){}};
-    d.appendChild(bt);}}catch(e){}
   c.appendChild(ml);c.appendChild(d);
 }
 new MutationObserver(()=>{const c=res.querySelector('.card');if(c&&c.querySelector('.fare')&&!c.querySelector('.shr'))add(c);}).observe(res,{childList:true});
