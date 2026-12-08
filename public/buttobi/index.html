@@ -99,7 +99,14 @@ const PREF=["","北海道","青森県","岩手県","宮城県","秋田県","山�
 const OPN=["JR北海道","JR東日本","JR東海","JR西日本","JR四国","JR九州","第三セクター"];
 const P=D.P,N=D.N,L=D.L;
 const HK=new Set(['新青森','奥津軽いまべつ','木古内']);
-const SPD_SHIN=150,SPD_CONV=55,XFER=10,XFER_SHIN=80;
+const SPD_CONV=55,XFER=10,XFER_SHIN=40;
+// 新幹線の表定速度(km/h, データ上のkm基準)と、営業キロへの補正係数
+const SPD_LINE={'東海道新幹線':217,'山陽新幹線':233,'東北新幹線':213,'上越新幹線':190,'北陸新幹線':185,'九州新幹線':185,'北海道新幹線':140,'西九州新幹線':100};
+const SKF={'東海道新幹線':1.075,'山陽新幹線':1.117,'東北新幹線':1.07};
+const TOK=new Set(['東海道新幹線','山陽新幹線','九州新幹線']);
+const xferMin=(u,v)=>{const a=L[N[u][1]],b=L[N[v][1]];
+  if(a[2]&&b[2])return ((a[0]==='東海道新幹線')!==(b[0]==='東海道新幹線')&&!(TOK.has(a[0])&&TOK.has(b[0])))?15:0;
+  return b[2]?XFER_SHIN:XFER;};
 // graph
 const adj=N.map(()=>[]),byP=P.map(()=>[]);
 N.forEach((n,i)=>byP[n[0]].push(i));
@@ -124,7 +131,7 @@ pf.addEventListener('change',setDep);setDep();
 // dijkstra
 class Heap{constructor(){this.a=[];}push(k,v){const a=this.a;a.push([k,v]);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(a[p][0]<=a[i][0])break;[a[p],a[i]]=[a[i],a[p]];i=p;}}
 pop(){const a=this.a,t=a[0],l=a.pop();if(a.length){a[0]=l;let i=0;for(;;){let c=2*i+1;if(c>=a.length)break;if(c+1<a.length&&a[c+1][0]<a[c][0])c++;if(a[i][0]<=a[c][0])break;[a[i],a[c]]=[a[c],a[i]];i=c;}}return t;}get n(){return this.a.length;}}
-function edgeMin(a,b,w){return w/(L[N[a][1]][2]?SPD_SHIN:SPD_CONV)*60;}
+function edgeMin(a,b,w){const l=L[N[a][1]];return w/(l[2]?(SPD_LINE[l[0]]||150):SPD_CONV)*60;}
 function dijkstra(src,conv,ts){
   const dist=new Float64Array(N.length).fill(Infinity),prev=new Int32Array(N.length).fill(-1),pw=new Float64Array(N.length);
   const ok=i=>{const l=L[N[i][1]];if(conv&&l[2]&&!(l[0]==='北海道新幹線'&&HK.has(P[N[i][0]][0])))return false;if(l[1]===6&&!ts&&!(conv&&l[0]==='道南いさりび鉄道線'))return false;return true;};
@@ -133,7 +140,7 @@ function dijkstra(src,conv,ts){
   while(h.n){
     const [d,u]=h.pop();if(d>dist[u])continue;
     for(const [v,w] of adj[u]){if(!ok(v))continue;const nd=d+edgeMin(u,v,w);if(nd<dist[v]){dist[v]=nd;prev[v]=u;pw[v]=w;h.push(nd,v);}}
-    for(const v of byP[N[u][0]]){if(v===u||!ok(v))continue;const nd=d+((L[N[v][1]][2]&&!L[N[u][1]][2])?XFER_SHIN:XFER);if(nd<dist[v]){dist[v]=nd;prev[v]=u;pw[v]=-1;h.push(nd,v);}}
+    for(const v of byP[N[u][0]]){if(v===u||!ok(v))continue;const nd=d+xferMin(u,v);if(nd<dist[v]){dist[v]=nd;prev[v]=u;pw[v]=-1;h.push(nd,v);}}
   }
   return {dist,prev,pw};
 }
@@ -145,8 +152,8 @@ function legsTo(r,node){
     const a=seq[k-1],b=seq[k],w=r.pw[b];
     if(w<0)continue;
     const line=N[b][1],last=legs[legs.length-1];
-    if(last&&last.line===line&&last.toP===N[a][0]){last.toP=N[b][0];last.km+=w;}
-    else legs.push({line,fromP:N[a][0],toP:N[b][0],km:w});
+    if(last&&last.line===line&&last.toP===N[a][0]){last.toP=N[b][0];last.km+=w*(SKF[L[line][0]]||1);}
+    else legs.push({line,fromP:N[a][0],toP:N[b][0],km:w*(SKF[L[line][0]]||1)});
   }
   return legs;
 }
@@ -157,18 +164,22 @@ function baseFare(D,legs){
   if(D<=3)f=160;else if(D<=6)f=200;else if(D<=10)f=210;
   else{let r=Math.min(D,300)*16.96;if(D>300)r+=(Math.min(D,600)-300)*13.45;if(D>600)r+=(D-600)*7.05;f=r;}
   const add=[7,0,0,0,5,6,0];
+  const OM=[1.05,1.085,1.05,1.046,1.05,1.05,1.05];let tk=0,sm=0;legs.forEach(l=>{tk+=l.km;sm+=l.km*OM[L[l.line][1]];});
+  f*=tk?sm/tk:1.05;
   legs.forEach(l=>{f+=l.km*add[L[l.line][1]];});
   return roundUp10(f);
 }
 function limFee(legs,conv){
   if(conv)return {shin:legs.some(l=>L[l.line][0]==='北海道新幹線')?4650:0,exp:0};
-  let shin=0,exp=0,run=0;
-  const flush=()=>{if(run>0){const x=Math.ceil(run);shin+=1300+8.8*Math.min(x,500)+3*Math.max(0,x-500);run=0;}};
+  let shin=0,exp=0,tk=0,ek=0,hk=0;
+  const ft=x=>x<=552?1300+8.2*x:5826+7.05*(x-552);
+  const fe=x=>x<=30?2400:x<=352?2610+8.54*(x-30):5360+5.44*(x-352);
   legs.forEach(l=>{
-    if(L[l.line][2])run+=l.km;
-    else{flush();if(l.km>=100)exp+=800+7.5*Math.ceil(l.km);}
+    const n=L[l.line][0];
+    if(L[l.line][2]){const k=Math.ceil(l.km);if(TOK.has(n))tk+=k;else{ek+=k;if(n==='北海道新幹線')hk+=k;}}
+    else if(l.km>=100)exp+=800+7.5*Math.ceil(l.km);
   });
-  flush();
+  if(tk)shin+=ft(tk);if(ek)shin+=fe(ek)+21*hk;
   return {shin:roundUp10(shin),exp:roundUp10(exp)};
 }
 const nm=i=>P[i][0]+'（'+P[i][5]+'）';
@@ -429,7 +440,7 @@ function show(name,pref,legs,minutes,conv,oki){
   $('res').innerHTML=`<div class="card"><div class="dest">${pref}<b>${name}</b></div>
 <div class="fare">約 ${yen(roundUp10(total))}円</div><div class="brk">${brk.join('　')}</div>
 <div class="meta">移動距離 約${yen(tkm)}km　所要 約${h?h+'時間':''}${h?String(m).padStart(2,'0'):m}分</div>
-<div class="okn">※料金・経路は目安です</div>
+<div class="okn">※料金・経路・所要時間は目安です</div>
 <ol>${items.join('')}</ol>${items.some(x=>/<i class="[ap]">/.test(x))?'<p class="okn">※鉄道だけでは行けないのでその他の交通手段も利用します</p>':''}</div>`;
   $('res').scrollIntoView({block:'nearest'});
 }
@@ -449,28 +460,29 @@ function fit(x,t,w){if(x.measureText(t).width<=w)return t;while(t.length>1&&x.me
 function blob(c){
   const d=info(c),cv=document.createElement('canvas');cv.width=1200;cv.height=675;
   const x=cv.getContext('2d');
-  x.fillStyle='#fff';x.fillRect(0,0,1200,675);
-  x.fillStyle='#1f5fbf';x.fillRect(0,0,1200,92);
-  x.fillStyle='#fff';x.font='700 42px '+FONT;x.textBaseline='middle';x.fillText('ぶっ飛びボタン',48,48);
+  x.fillStyle='#f4f4f2';x.fillRect(0,0,1200,675);
+  x.fillStyle='#3a3a3a';x.fillRect(0,0,1200,92);
+  x.fillStyle='#f4f4f2';x.font='900 42px '+FONT;x.textBaseline='middle';x.fillText('ぶっ飛びボタン',48,48);
   x.textBaseline='alphabetic';
   const fr=c.dataset.from||'';
   let fs=92,wf,wa,wn;
   const mz=()=>{x.font='700 '+fs+'px '+FONT;wn=x.measureText(d.name).width;x.font=Math.round(fs*0.7)+'px '+FONT;wf=fr?x.measureText(fr).width:0;wa=fr?x.measureText('  →  ').width:0;return wf+wa+wn;};
   while(mz()>1104&&fs>36)fs-=4;
   let px=48;
-  if(fr){x.fillStyle='#666';x.font=Math.round(fs*0.7)+'px '+FONT;x.fillText(fr,px,252);px+=wf;x.fillText('  →  ',px,252);px+=wa;}
-  x.fillStyle='#666';x.font='30px '+FONT;x.fillText(d.pref,px+2,252-Math.round(fs*0.85)-14);
-  x.fillStyle='#222';x.font='700 '+fs+'px '+FONT;x.fillText(d.name,px,252);
-  if(d.kana){x.fillStyle='#666';x.font='28px '+FONT;x.fillText(d.kana.replace(/[（）]/g,''),px+2,294);}
-  x.fillStyle='#1f5fbf';x.font='700 44px '+FONT;x.fillText(d.fare,48,372);
+  if(fr){x.fillStyle='#555';x.font=Math.round(fs*0.7)+'px '+FONT;x.fillText(fr,px,252);px+=wf;x.fillText('  →  ',px,252);px+=wa;}
+  x.fillStyle='#555';x.font='30px '+FONT;x.fillText(d.pref,px+2,252-Math.round(fs*0.85)-14);
+  x.fillStyle='#111';x.font='900 '+fs+'px '+FONT;x.fillText(d.name,px,252);
+  if(d.kana){x.fillStyle='#555';x.font='28px '+FONT;x.fillText(d.kana.replace(/[（）]/g,''),px+2,294);}
+  x.fillStyle='#111';x.font='900 40px '+FONT;x.fillText(d.fare,48,372);
   const fw=x.measureText(d.fare).width;
   x.fillStyle='#555';x.font='28px '+FONT;x.fillText(d.meta,48+fw+36,372);
-  x.strokeStyle='#ddd';x.lineWidth=2;x.beginPath();x.moveTo(48,404);x.lineTo(1152,404);x.stroke();
-  x.fillStyle='#333';x.font='27px '+FONT;
+  x.strokeStyle='#aaa';x.lineWidth=2;x.beginPath();x.moveTo(48,404);x.lineTo(1152,404);x.stroke();
+  x.fillStyle='#111';x.font='27px '+FONT;
   const L=d.lines.slice(0,5);
-  L.forEach((t,i)=>x.fillText(fit(x,t,1104),48,446+i*38));
-  if(d.lines.length>5){x.fillStyle='#888';x.fillText('ほか '+(d.lines.length-5)+'区間',48,446+5*38);}
-  x.fillStyle='#888';x.font='24px '+FONT;x.textAlign='right';x.fillText('somedebris.com/buttobi/　※料金・経路は目安です',1152,652);
+  L.forEach((t,i)=>x.fillText(fit(x,t,1104),48,444+i*34));
+  if(d.lines.length>5){x.fillStyle='#8a8a88';x.fillText('ほか '+(d.lines.length-5)+'区間',48,444+5*34);}
+  x.fillStyle='#3a3a3a';x.fillRect(0,631,1200,44);
+  x.fillStyle='#f4f4f2';x.font='24px '+FONT;x.textBaseline='middle';x.textAlign='right';x.fillText('somedebris.com/buttobi/　※料金・経路・所要時間は目安です',1152,653);
   return new Promise(r=>cv.toBlob(r,'image/png'));
 }
 function add(c){
