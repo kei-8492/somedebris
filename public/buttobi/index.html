@@ -462,18 +462,18 @@ function blob(c){
   const x=cv.getContext('2d');
   x.fillStyle='#f4f4f2';x.fillRect(0,0,1200,675);
   x.fillStyle='#3a3a3a';x.fillRect(0,0,1200,92);
-  x.fillStyle='#f4f4f2';x.font='900 42px '+FONT;x.textBaseline='middle';x.fillText('ぶっ飛びボタン',48,48);
+  x.fillStyle='#f4f4f2';x.font='500 42px '+FONT;x.textBaseline='middle';x.fillText('ぶっ飛びボタン',48,48);
   x.textBaseline='alphabetic';
   const fr=c.dataset.from||'';
   let fs=92,wf,wa,wn;
-  const mz=()=>{x.font='700 '+fs+'px '+FONT;wn=x.measureText(d.name).width;x.font=Math.round(fs*0.7)+'px '+FONT;wf=fr?x.measureText(fr).width:0;wa=fr?x.measureText('  →  ').width:0;return wf+wa+wn;};
+  const mz=()=>{x.font='500 '+fs+'px '+FONT;wn=x.measureText(d.name).width;x.font=Math.round(fs*0.7)+'px '+FONT;wf=fr?x.measureText(fr).width:0;wa=fr?x.measureText('  →  ').width:0;return wf+wa+wn;};
   while(mz()>1104&&fs>36)fs-=4;
   let px=48;
   if(fr){x.fillStyle='#555';x.font=Math.round(fs*0.7)+'px '+FONT;x.fillText(fr,px,252);px+=wf;x.fillText('  →  ',px,252);px+=wa;}
   x.fillStyle='#555';x.font='30px '+FONT;x.fillText(d.pref,px+2,252-Math.round(fs*0.85)-14);
-  x.fillStyle='#111';x.font='900 '+fs+'px '+FONT;x.fillText(d.name,px,252);
+  x.fillStyle='#111';x.font='500 '+fs+'px '+FONT;x.fillText(d.name,px,252);
   if(d.kana){x.fillStyle='#555';x.font='28px '+FONT;x.fillText(d.kana.replace(/[（）]/g,''),px+2,294);}
-  x.fillStyle='#111';x.font='900 40px '+FONT;x.fillText(d.fare,48,372);
+  x.fillStyle='#111';x.font='500 42px '+FONT;x.fillText(d.fare,48,372);
   const fw=x.measureText(d.fare).width;
   x.fillStyle='#555';x.font='28px '+FONT;x.fillText(d.meta,48+fw+36,372);
   x.strokeStyle='#aaa';x.lineWidth=2;x.beginPath();x.moveTo(48,404);x.lineTo(1152,404);x.stroke();
